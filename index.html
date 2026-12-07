@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Classroom — Student records</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --page: #f5f7fb;
+      --surface: #fff;
+      --ink: #1c2940;
+      --muted: #78859b;
+      --line: #e8edf4;
+      --blue: #4774e8;
+      --blue-soft: #edf2ff;
+      --green: #27815b;
+      --green-soft: #e9f7ef;
+      --amber: #a06a14;
+      --amber-soft: #fff5df;
+      --red: #b94c55;
+      --red-soft: #fff0ef;
+      --shadow: 0 10px 32px rgb(34 51 84 / 5%);
+    }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; color: var(--ink); background: var(--page); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .layout { min-height: 100vh; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; width: 232px; flex-direction: column;
+      padding: 23px 15px; border-right: 1px solid var(--line); background: var(--surface);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 9px 28px; font-size: 17px; font-weight: 760; letter-spacing: -.045em; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: #fff; background: linear-gradient(145deg,#6488f1,#4269dc); font-size: 17px; }
+    .nav-label { padding: 0 11px; margin: 5px 0 9px; color: #a0aabb; font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-link { display: flex; width: 100%; align-items: center; gap: 12px; padding: 11px; margin: 2px 0; border: 0; border-radius: 10px; color: var(--muted); background: transparent; text-align: left; font-size: 13px; font-weight: 570; }
+    .nav-link.active { color: var(--blue); background: var(--blue-soft); font-weight: 680; }
+    .nav-icon { display: grid; width: 19px; place-items: center; font-size: 16px; }
+    .side-bottom { margin-top: auto; }
+    .demo-note { padding: 12px; border: 1px solid #f1e4c4; border-radius: 12px; color: #80622d; background: #fffaf0; font-size: 11px; line-height: 1.55; }
+    .demo-note strong { display: block; margin-bottom: 4px; font-size: 11px; }
+    .workspace { min-height: 100vh; margin-left: 232px; }
+    .topbar { display: flex; height: 68px; align-items: center; justify-content: flex-end; gap: 12px; padding: 0 34px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .view-as { color: var(--muted); font-size: 12px; }
+    .role-select { height: 35px; padding: 0 30px 0 11px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--surface); font-size: 12px; font-weight: 650; }
+    .avatar { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; color: #4a62ad; background: #e9edff; font-size: 11px; font-weight: 750; }
+    main { width: min(1120px, 100%); padding: 32px 36px 48px; margin: 0 auto; }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 23px; }
+    .eyebrow { color: var(--muted); font-size: 12px; }
+    h1 { margin: 5px 0 5px; font-size: 26px; letter-spacing: -.05em; }
+    .subheading { margin: 0; color: var(--muted); font-size: 13px; }
+    .primary, .secondary, .danger {
+      display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px;
+      padding: 0 13px; border: 1px solid transparent; border-radius: 9px; font-size: 12px; font-weight: 650;
+    }
+    .primary { color: #fff; background: var(--blue); box-shadow: 0 4px 10px rgb(71 116 232 / 17%); }
+    .primary:hover { background: #3965d2; }
+    .secondary { border-color: var(--line); color: var(--ink); background: var(--surface); }
+    .danger { border-color: #f2d8d8; color: var(--red); background: var(--surface); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-card { padding: 17px 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .stat-symbol { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: var(--blue); background: var(--blue-soft); font-size: 15px; }
+    .stat-value { margin-top: 12px; font-size: 24px; font-weight: 740; letter-spacing: -.05em; }
+    .stat-caption { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 17px 19px; border-bottom: 1px solid var(--line); }
+    .panel-title { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+    .panel-description { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .filters { display: flex; gap: 8px; }
+    .search { position: relative; }
+    .search input, .filter-select { height: 35px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); font-size: 12px; }
+    .search input { width: 200px; padding: 0 10px 0 32px; outline: 0; }
+    .search input:focus, .filter-select:focus, input:focus, select:focus { border-color: #9ab0f3; outline: 3px solid rgb(71 116 232 / 12%); }
+    .search span { position: absolute; top: 8px; left: 10px; color: var(--muted); }
+    .filter-select { padding: 0 26px 0 9px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { padding: 11px 15px; color: var(--muted); background: color-mix(in srgb, var(--page) 55%, var(--surface)); font-size: 10px; font-weight: 720; letter-spacing: .07em; text-transform: uppercase; }
+    td { padding: 13px 15px; border-top: 1px solid var(--line); font-size: 12px; }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover { background: color-mix(in srgb, var(--blue-soft) 46%, var(--surface)); }
+    .student-cell { display: flex; align-items: center; gap: 10px; }
+    .student-avatar { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 50%; color: #5167a5; background: #edf0fc; font-size: 10px; font-weight: 720; }
+    .student-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .student-name { font-weight: 670; }
+    .student-email { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .id-text { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .badge { display: inline-flex; align-items: center; padding: 5px 8px; border-radius: 99px; font-size: 10px; font-weight: 670; }
+    .badge.active { color: var(--green); background: var(--green-soft); }
+    .badge.inactive { color: var(--muted); background: var(--page); }
+    .attendance { display: flex; align-items: center; gap: 8px; }
+    .bar { width: 55px; height: 5px; overflow: hidden; border-radius: 9px; background: var(--line); }
+    .bar i { display: block; height: 100%; border-radius: inherit; background: #68b58b; }
+    .empty { padding: 40px 18px; color: var(--muted); text-align: center; }
+    .records-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(250px, .7fr); gap: 16px; }
+    .record-card { padding: 19px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+    .record-card h2 { margin: 0 0 15px; font-size: 14px; }
+    .record-list { display: grid; gap: 0; }
+    .record-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+    .record-row:first-child { border-top: 0; }
+    .record-label { color: var(--muted); font-size: 11px; }
+    .record-value { max-width: 62%; font-size: 12px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+    .notice { margin-top: 15px; padding: 12px 14px; border-radius: 10px; color: #765d2b; background: var(--amber-soft); font-size: 11px; line-height: 1.55; }
+    .profile-hero { display: flex; align-items: center; gap: 15px; padding: 18px; border-bottom: 1px solid var(--line); }
+    .profile-hero .student-avatar { width: 52px; height: 52px; font-size: 14px; }
+    .profile-hero h2 { margin: 0; font-size: 17px; }
+    .profile-hero p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 18px; background: rgb(20 30 48 / 44%); }
+    .modal { width: min(100%, 590px); max-height: min(90vh, 790px); overflow: auto; padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 20px 70px rgb(0 0 0 / 22%); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 17px; }
+    .modal-head h2 { margin: 0; font-size: 18px; letter-spacing: -.03em; }
+    .modal-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .icon-button { width: 31px; height: 31px; border: 0; border-radius: 8px; color: var(--muted); background: var(--page); font-size: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: var(--muted); font-size: 11px; font-weight: 650; }
+    .field input, .field select { width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); font-size: 12px; }
+    .photo-picker { display: flex; align-items: center; gap: 13px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .photo-preview { width: 58px; height: 58px; flex: 0 0 auto; font-size: 14px; }
+    .photo-picker-content { display: grid; justify-items: start; gap: 7px; }
+    .photo-picker input[type="file"] { width: 100%; height: auto; padding: 0; border: 0; background: transparent; }
+    .photo-help { color: var(--muted); font-size: 10px; }
+    .photo-picker .secondary { min-height: 30px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 18px; margin-top: 17px; border-top: 1px solid var(--line); }
+    .detail-actions { display: flex; gap: 8px; }
+    .toast { position: fixed; right: 22px; bottom: 20px; z-index: 8; padding: 11px 15px; border-radius: 10px; color: #fff; background: #263650; box-shadow: var(--shadow); font-size: 12px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 950px) {
+      .sidebar { width: 194px; }
+      .workspace { margin-left: 194px; }
+      main { padding: 27px 22px 40px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .records-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 660px) {
+      .sidebar { position: static; width: auto; height: auto; flex-direction: row; align-items: center; padding: 12px 15px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0; }
+      .sidebar .nav-label, .sidebar .nav-link, .side-bottom { display: none; }
+      .workspace { margin-left: 0; }
+      .topbar { height: 58px; padding: 0 16px; }
+      main { padding: 23px 15px 34px; }
+      .page-heading { align-items: center; }
+      .stats { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      .filters { width: 100%; }
+      .search { flex: 1; }
+      .search input { width: 100%; }
+      .filter-select { max-width: 115px; }
+    }
+    @media (max-width: 390px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .page-heading h1 { font-size: 22px; }
+      .view-as { display: none; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark; --page: #111827; --surface: #1a2435; --ink: #edf2fb; --muted: #9aa8bd;
+        --line: #2b374b; --blue-soft: #243457; --green-soft: #20372d; --amber-soft: #382f1e;
+        --red-soft: #3b2528; --shadow: 0 10px 32px rgb(0 0 0 / 16%);
+      }
+      .brand-mark { background: linear-gradient(145deg,#6488f1,#4269dc); }
+      .demo-note { color: #e4c887; border-color: #514329; background: #2d281c; }
+      .avatar, .student-avatar { color: #b2c0f6; background: #303b5e; }
+      .primary { color: white; }
+      th { background: #202c40; }
+      .notice { color: #e4c887; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">C</span> classroom</div>
+      <div class="nav-label">Workspace</div>
+      <button class="nav-link active" id="nav-overview" type="button"><span class="nav-icon">▦</span> Overview</button>
+      <button class="nav-link" id="nav-students" type="button"><span class="nav-icon">♙</span> Students</button>
+      <button class="nav-link" id="nav-records" type="button"><span class="nav-icon">▤</span> My record</button>
+      <div class="side-bottom">
+        <div class="nav-label">Demo mode</div>
+        <div class="demo-note"><strong>Sample data only</strong>This page saves data in this browser. It has no secure sign-in or shared database. Never enter real student information.</div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <span class="view-as">Preview role</span>
+        <label class="sr-only" for="role-select">Preview role</label>
+        <select class="role-select" id="role-select" aria-label="Preview role">
+          <option value="admin">Admin</option>
+          <option value="teacher">Teacher</option>
+          <option value="student">Student</option>
+        </select>
+        <span class="avatar" id="top-avatar" aria-hidden="true">AD</span>
+      </header>
+
+      <main>
+        <section id="overview-view">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow" id="greeting">MONDAY, DECEMBER 7</div>
+              <h1 id="page-title">Student overview</h1>
+              <p class="subheading" id="page-subtitle">A clear view of your school's student records.</p>
+            </div>
+            <button class="primary" id="add-button" type="button"><span aria-hidden="true">＋</span> Add student</button>
+          </div>
+
+          <div class="stats" id="stats">
+            <article class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-symbol">♙</span></div><div class="stat-value" id="total-count">0</div><div class="stat-caption">Student records</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Average attendance</span><span class="stat-symbol">✓</span></div><div class="stat-value" id="average-attendance">0%</div><div class="stat-caption">Across active students</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Classes</span><span class="stat-symbol">▦</span></div><div class="stat-value" id="class-count">0</div><div class="stat-caption">Unique class groups</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Active</span><span class="stat-symbol">●</span></div><div class="stat-value" id="active-count">0</div><div class="stat-caption">Currently enrolled</div></article>
+          </div>
+
+          <section class="panel" aria-labelledby="student-list-title">
+            <div class="panel-head">
+              <div><h2 class="panel-title" id="student-list-title">Student directory</h2><div class="panel-description" id="list-description">Manage student information and enrollment.</div></div>
+              <div class="filters">
+                <label class="search"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search students…" aria-label="Search students"></label>
+                <label class="sr-only" for="grade-filter">Filter by grade</label>
+                <select class="filter-select" id="grade-filter"><option value="">All grades</option></select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Student</th><th>Student ID</th><th>Grade / class</th><th>Gender</th><th>Attendance</th><th>Status</th></tr></thead>
+                <tbody id="student-rows"></tbody>
+              </table>
+              <div class="empty" id="empty-state" hidden>No students match your search.</div>
+            </div>
+          </section>
+          <div class="notice" id="role-notice">Demo only: role selection changes this page's preview, but is not authentication or a security control.</div>
+        </section>
+
+        <section id="record-view" hidden>
+          <div class="page-heading">
+            <div><div class="eyebrow">STUDENT PORTAL</div><h1>My record</h1><p class="subheading">Your personal and enrollment information.</p></div>
+          </div>
+          <div id="student-profile"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "classroom-demo-students-v1";
+      const seedStudents = [
+        { id: "ST-2401", firstName: "Maya", lastName: "Chen", email: "maya.chen@example.edu", gender: "Female", grade: "Grade 8", className: "8A", dateOfBirth: "2012-04-18", enrollmentDate: "2024-08-26", guardianName: "Lena Chen", guardianEmail: "lena.chen@example.com", phone: "+1 555 010 2401", attendance: 96, status: "Active" },
+        { id: "ST-2402", firstName: "Noah", lastName: "Williams", email: "noah.williams@example.edu", gender: "Male", grade: "Grade 8", className: "8A", dateOfBirth: "2012-09-02", enrollmentDate: "2024-08-26", guardianName: "Taylor Williams", guardianEmail: "taylor.w@example.com", phone: "+1 555 010 2402", attendance: 91, status: "Active" },
+        { id: "ST-2403", firstName: "Aarav", lastName: "Patel", email: "aarav.patel@example.edu", gender: "Prefer not to say", grade: "Grade 9", className: "9B", dateOfBirth: "2011-01-27", enrollmentDate: "2023-08-28", guardianName: "Riya Patel", guardianEmail: "riya.p@example.com", phone: "+1 555 010 2403", attendance: 88, status: "Active" },
+        { id: "ST-2404", firstName: "Sofia", lastName: "Garcia", email: "sofia.garcia@example.edu", gender: "Female", grade: "Grade 10", className: "10A", dateOfBirth: "2010-06-11", enrollmentDate: "2022-08-29", guardianName: "Alex Garcia", guardianEmail: "alex.g@example.com", phone: "+1 555 010 2404", attendance: 98, status: "Active" },
+        { id: "ST-2405", firstName: "Jordan", lastName: "Kim", email: "jordan.kim@example.edu", gender: "Non-binary", grade: "Grade 9", className: "9B", dateOfBirth: "2011-12-03", enrollmentDate: "2023-08-28", guardianName: "Morgan Kim", guardianEmail: "morgan.k@example.com", phone: "+1 555 010 2405", attendance: 74, status: "Inactive" }
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const fullName = (student) => `${student.firstName} ${student.lastName}`.trim();
+      const initials = (student) => `${student.firstName[0] || ""}${student.lastName[0] || ""}`.toUpperCase();
+      let students = loadStudents();
+      let role = "admin";
+      let toastTimer;
+
+      function loadStudents() {
+        try {
+          const value = localStorage.getItem(STORAGE_KEY);
+          if (!value) return seedStudents.map((student) => ({ ...student }));
+          const parsed = JSON.parse(value);
+          if (!Array.isArray(parsed)) throw new Error("Stored student data is not a list.");
+          return parsed;
+        } catch (error) {
+          console.error("Could not load student records:", error);
+          return seedStudents.map((student) => ({ ...student }));
+        }
+      }
+
+      function saveStudents() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+          return true;
+        } catch (error) {
+          console.error("Could not save student records:", error);
+          showToast("Could not save. Browser storage may be full or disabled.");
+          return false;
+        }
+      }
+
+      function dateLabel(date) {
+        if (!date) return "Not provided";
+        const parsed = new Date(`${date}T12:00:00`);
+        return Number.isNaN(parsed.getTime()) ? "Not provided" : new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(parsed);
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      }
+
+      function avatarMarkup(student, extraClass = "") {
+        const photo = typeof student.photo === "string" && student.photo.startsWith("data:image/jpeg;base64,") ? student.photo : "";
+        const image = photo ? `<img src="${escapeHtml(photo)}" alt="">` : escapeHtml(initials(student));
+        return `<span class="student-avatar ${extraClass}" aria-hidden="true">${image}</span>`;
+      }
+
+      function visibleStudents() {
+        if (role === "student") return students.filter((student) => student.id === "ST-2401");
+        return students;
+      }
+
+      function render() {
+        const isStudent = role === "student";
+        const directory = visibleStudents();
+        $("overview-view").hidden = isStudent && $("nav-records").classList.contains("active");
+        $("record-view").hidden = !($("nav-records").classList.contains("active"));
+        $("nav-overview").classList.toggle("active", !$("record-view").hidden ? false : $("nav-overview").classList.contains("active"));
+        $("nav-students").hidden = isStudent;
+        $("nav-records").hidden = !isStudent;
+        $("add-button").hidden = role !== "admin";
+        $("stats").hidden = role === "student";
+        $("role-notice").textContent = role === "admin"
+          ? "Admin preview: in this browser-only demo, admins can add, edit and remove sample records."
+          : role === "teacher"
+            ? "Teacher preview: this demo allows viewing student records; record changes are reserved for the admin role."
+            : "Student preview: showing a sample student’s own record. Actual identity and permissions require secure sign-in.";
+        $("page-title").textContent = role === "teacher" ? "Class overview" : "Student overview";
+        $("page-subtitle").textContent = role === "teacher" ? "Review class rosters and student records." : "A clear view of your school's student records.";
+        $("list-description").textContent = role === "teacher" ? "View student information and enrollment." : "Manage student information and enrollment.";
+        $("top-avatar").textContent = role === "admin" ? "AD" : role === "teacher" ? "TC" : "ST";
+
+        if (!isStudent) renderStats(directory);
+        renderFilters(directory);
+        renderTable(directory);
+        if (!$("record-view").hidden) renderStudentProfile(directory[0]);
+      }
+
+      function renderStats(list) {
+        const active = list.filter((student) => student.status === "Active");
+        const attendance = active.length ? Math.round(active.reduce((sum, student) => sum + Number(student.attendance || 0), 0) / active.length) : 0;
+        $("total-count").textContent = list.length;
+        $("average-attendance").textContent = `${attendance}%`;
+        $("class-count").textContent = new Set(list.map((student) => `${student.grade}|${student.className}`).filter((value) => value !== "|")).size;
+        $("active-count").textContent = active.length;
+      }
+
+      function renderFilters(list) {
+        const filter = $("grade-filter");
+        const selected = filter.value;
+        const grades = [...new Set(list.map((student) => student.grade).filter(Boolean))].sort();
+        filter.innerHTML = `<option value="">All grades</option>${grades.map((grade) => `<option value="${escapeHtml(grade)}">${escapeHtml(grade)}</option>`).join("")}`;
+        if (grades.includes(selected)) filter.value = selected;
+      }
+
+      function renderTable(list) {
+        const query = $("search-input").value.trim().toLowerCase();
+        const selectedGrade = $("grade-filter").value;
+        const matches = list.filter((student) => {
+          const text = [student.firstName, student.lastName, student.id, student.email, student.grade, student.className].join(" ").toLowerCase();
+          return (!query || text.includes(query)) && (!selectedGrade || student.grade === selectedGrade);
+        });
+        $("student-rows").innerHTML = matches.map((student) => `
+          <tr data-student-id="${escapeHtml(student.id)}" tabindex="0" aria-label="View ${escapeHtml(fullName(student))}">
+            <td><div class="student-cell">${avatarMarkup(student)}<div><div class="student-name">${escapeHtml(fullName(student))}</div><div class="student-email">${escapeHtml(student.email)}</div></div></div></td>
+            <td class="id-text">${escapeHtml(student.id)}</td>
+            <td>${escapeHtml(student.grade)} <span class="id-text">· ${escapeHtml(student.className)}</span></td>
+            <td>${escapeHtml(student.gender || "Not provided")}</td>
+            <td><div class="attendance"><span>${Math.round(Number(student.attendance || 0))}%</span><span class="bar"><i style="width:${Math.max(0, Math.min(100, Number(student.attendance || 0)))}%"></i></span></div></td>
+            <td><span class="badge ${student.status === "Active" ? "active" : "inactive"}">${escapeHtml(student.status || "Unknown")}</span></td>
+          </tr>`).join("");
+        $("empty-state").hidden = matches.length > 0;
+        document.querySelectorAll("#student-rows tr").forEach((row) => {
+          row.addEventListener("click", () => openDetail(row.dataset.studentId));
+          row.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openDetail(row.dataset.studentId); }
+          });
+        });
+      }
+
+      function renderStudentProfile(student) {
+        if (!student) {
+          $("student-profile").innerHTML = `<div class="panel empty">No student record is available in this demo.</div>`;
+          return;
+        }
+        $("student-profile").innerHTML = `
+          <article class="panel">
+            <div class="profile-hero">${avatarMarkup(student)}<div><h2>${escapeHtml(fullName(student))}</h2><p>${escapeHtml(student.id)} · ${escapeHtml(student.grade)} · ${escapeHtml(student.className)}</p></div></div>
+            <div class="records-grid" style="padding:16px">
+              <section class="record-card"><h2>Personal information</h2>${recordRows([
+                ["Email", student.email], ["Gender", student.gender], ["Date of birth", dateLabel(student.dateOfBirth)], ["Phone", student.phone]
+              ])}</section>
+              <section class="record-card"><h2>Enrollment</h2>${recordRows([
+                ["Grade", student.grade], ["Class", student.className], ["Enrolled", dateLabel(student.enrollmentDate)], ["Attendance", `${Math.round(Number(student.attendance || 0))}%`], ["Status", student.status]
+              ])}</section>
+            </div>
+          </article>
+          <div class="notice">This is a fictional sample profile stored only in this browser. A real student portal needs verified sign-in and server-side access controls.</div>`;
+      }
+
+      function recordRows(rows) {
+        return `<div class="record-list">${rows.map(([label, value]) => `<div class="record-row"><span class="record-label">${escapeHtml(label)}</span><span class="record-value">${escapeHtml(value || "Not provided")}</span></div>`).join("")}</div>`;
+      }
+
+      function openDetail(id) {
+        const student = students.find((item) => item.id === id);
+        if (!student) return;
+        const canEdit = role === "admin";
+        $("modal-root").innerHTML = `
+          <div class="modal-backdrop" id="detail-backdrop">
+            <section class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+              <div class="modal-head"><div class="student-cell">${avatarMarkup(student)}<div><h2 id="detail-title">${escapeHtml(fullName(student))}</h2><p>${escapeHtml(student.id)} · ${escapeHtml(student.grade)} · ${escapeHtml(student.className)}</p></div></div><button class="icon-button" type="button" aria-label="Close" id="close-detail">×</button></div>
+              <div class="records-grid">
+                <section class="record-card"><h2>Student information</h2>${recordRows([
+                  ["Email", student.email], ["Gender", student.gender], ["Date of birth", dateLabel(student.dateOfBirth)], ["Enrollment", dateLabel(student.enrollmentDate)], ["Attendance", `${Math.round(Number(student.attendance || 0))}%`], ["Status", student.status]
+                ])}</section>
+                <section class="record-card"><h2>Guardian contact</h2>${recordRows([
+                  ["Name", student.guardianName], ["Email", student.guardianEmail], ["Phone", student.phone]
+                ])}</section>
+              </div>
+              <div class="modal-actions">${canEdit ? `<button class="danger" id="delete-student" type="button">Delete record</button><button class="primary" id="edit-student" type="button">Edit record</button>` : `<span class="record-label">Teacher preview · view only</span>`}</div>
+            </section>
+          </div>`;
+        $("close-detail").addEventListener("click", closeModal);
+        $("detail-backdrop").addEventListener("click", (event) => { if (event.target.id === "detail-backdrop") closeModal(); });
+        if (canEdit) {
+          $("edit-student").addEventListener("click", () => openForm(student));
+          $("delete-student").addEventListener("click", () => deleteStudent(student.id));
+        }
+      }
+
+      function openForm(student) {
+        const editing = Boolean(student);
+        const value = (key) => escapeHtml(student?.[key] || "");
+        const photo = typeof student?.photo === "string" && student.photo.startsWith("data:image/jpeg;base64,") ? student.photo : "";
+        $("modal-root").innerHTML = `
+          <div class="modal-backdrop" id="form-backdrop">
+            <section class="modal" role="dialog" aria-modal="true" aria-labelledby="form-title">
+              <div class="modal-head"><div><h2 id="form-title">${editing ? "Edit student record" : "Add a student"}</h2><p>Enter basic enrollment and contact details.</p></div><button class="icon-button" type="button" aria-label="Close" id="close-form">×</button></div>
+              <form id="student-form">
+                <div class="form-grid">
+                  <div class="field full"><label for="photo-file">Profile photo</label><div class="photo-picker">
+                    <span class="student-avatar photo-preview" aria-hidden="true"><img id="photo-image" src="${escapeHtml(photo)}" alt="" ${photo ? "" : "hidden"}><span id="photo-fallback" ${photo ? "hidden" : ""}>${escapeHtml(student ? initials(student) : "＋")}</span></span>
+                    <div class="photo-picker-content"><input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help"><input id="photo-data" type="hidden" name="photo" value="${escapeHtml(photo)}"><span class="photo-help" id="photo-help">JPG, PNG or WebP, up to 8 MB. The image is resized in this browser.</span><button class="secondary" id="remove-photo" type="button">Remove photo</button></div>
+                  </div></div>
+                  <div class="field"><label for="first-name">First name *</label><input id="first-name" name="firstName" required maxlength="60" value="${value("firstName")}"></div>
+                  <div class="field"><label for="last-name">Last name *</label><input id="last-name" name="lastName" required maxlength="60" value="${value("lastName")}"></div>
+                  <div class="field"><label for="email">Student email *</label><input id="email" name="email" type="email" required maxlength="120" value="${value("email")}"></div>
+                  <div class="field"><label for="gender">Gender</label><select id="gender" name="gender"><option value="">Prefer not to say</option>${["Female", "Male", "Non-binary", "Self-describe"].map((item) => `<option ${student?.gender === item ? "selected" : ""}>${item}</option>`).join("")}</select></div>
+                  <div class="field"><label for="grade">Grade / year *</label><input id="grade" name="grade" required maxlength="40" placeholder="e.g. Grade 8" value="${value("grade")}"></div>
+                  <div class="field"><label for="class-name">Class / section</label><input id="class-name" name="className" maxlength="40" placeholder="e.g. 8A" value="${value("className")}"></div>
+                  <div class="field"><label for="date-of-birth">Date of birth</label><input id="date-of-birth" name="dateOfBirth" type="date" value="${value("dateOfBirth")}"></div>
+                  <div class="field"><label for="enrollment-date">Enrollment date</label><input id="enrollment-date" name="enrollmentDate" type="date" value="${value("enrollmentDate")}"></div>
+                  <div class="field"><label for="guardian-name">Guardian name</label><input id="guardian-name" name="guardianName" maxlength="100" value="${value("guardianName")}"></div>
+                  <div class="field"><label for="guardian-email">Guardian email</label><input id="guardian-email" name="guardianEmail" type="email" maxlength="120" value="${value("guardianEmail")}"></div>
+                  <div class="field"><label for="phone">Contact phone</label><input id="phone" name="phone" type="tel" maxlength="40" value="${value("phone")}"></div>
+                  <div class="field"><label for="attendance">Attendance (%)</label><input id="attendance" name="attendance" type="number" min="0" max="100" value="${value("attendance") || "100"}"></div>
+                  <div class="field"><label for="status">Enrollment status</label><select id="status" name="status"><option ${student?.status !== "Inactive" ? "selected" : ""}>Active</option><option ${student?.status === "Inactive" ? "selected" : ""}>Inactive</option></select></div>
+                </div>
+                <div class="modal-actions"><button class="secondary" type="button" id="cancel-form">Cancel</button><button class="primary" type="submit">${editing ? "Save changes" : "Add student"}</button></div>
+              </form>
+            </section>
+          </div>`;
+        $("close-form").addEventListener("click", closeModal);
+        $("cancel-form").addEventListener("click", closeModal);
+        $("form-backdrop").addEventListener("click", (event) => { if (event.target.id === "form-backdrop") closeModal(); });
+        $("student-form").addEventListener("submit", (event) => submitForm(event, student));
+        $("photo-file").addEventListener("change", async (event) => {
+          const file = event.target.files[0];
+          if (!file) return;
+          try {
+            const dataUrl = await resizePhoto(file);
+            $("photo-data").value = dataUrl;
+            $("photo-image").src = dataUrl;
+            $("photo-image").hidden = false;
+            $("photo-fallback").hidden = true;
+          } catch (error) {
+            console.error("Could not load student photo:", error);
+            event.target.value = "";
+            showToast(error.message);
+          }
+        });
+        $("remove-photo").addEventListener("click", () => {
+          $("photo-file").value = "";
+          $("photo-data").value = "";
+          $("photo-image").removeAttribute("src");
+          $("photo-image").hidden = true;
+          $("photo-fallback").hidden = false;
+        });
+        $("first-name").focus();
+      }
+
+      async function resizePhoto(file) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          throw new Error("Choose a JPG, PNG or WebP image.");
+        }
+        if (file.size > 8 * 1024 * 1024) {
+          throw new Error("Photo must be 8 MB or smaller.");
+        }
+        let bitmap;
+        try {
+          bitmap = await createImageBitmap(file);
+          const scale = Math.min(1, 320 / Math.max(bitmap.width, bitmap.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Photo processing is unavailable in this browser.");
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL("image/jpeg", 0.8);
+        } catch (error) {
+          if (error instanceof Error && error.message === "Photo processing is unavailable in this browser.") throw error;
+          throw new Error("Couldn't read that image. Try another JPG, PNG or WebP photo.");
+        } finally {
+          bitmap?.close();
+        }
+      }
+
+      function submitForm(event, existing) {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+        data.attendance = Math.max(0, Math.min(100, Number(data.attendance || 0)));
+        data.id = existing?.id || nextStudentId();
+        if (existing) {
+          students = students.map((student) => student.id === existing.id ? data : student);
+        } else {
+          students = [data, ...students];
+        }
+        if (!saveStudents()) return;
+        closeModal();
+        render();
+        showToast(existing ? "Student record updated." : "Student added.");
+      }
+
+      function nextStudentId() {
+        const numbers = students.map((student) => Number(student.id.replace(/\D/g, ""))).filter(Number.isFinite);
+        return `ST-${Math.max(2400, ...numbers) + 1}`;
+      }
+
+      function deleteStudent(id) {
+        const student = students.find((item) => item.id === id);
+        if (!student || !window.confirm(`Delete the record for ${fullName(student)}?`)) return;
+        students = students.filter((item) => item.id !== id);
+        if (!saveStudents()) return;
+        closeModal();
+        render();
+        showToast("Student record deleted.");
+      }
+
+      function closeModal() { $("modal-root").innerHTML = ""; }
+
+      function showToast(message) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
+      }
+
+      function setView(view) {
+        $("nav-overview").classList.toggle("active", view === "overview" || view === "students");
+        $("nav-students").classList.toggle("active", view === "students");
+        $("nav-records").classList.toggle("active", view === "records");
+        $("overview-view").hidden = view === "records";
+        $("record-view").hidden = view !== "records";
+        if (view === "records") renderStudentProfile(visibleStudents()[0]);
+      }
+
+      $("role-select").addEventListener("change", (event) => {
+        role = event.target.value;
+        setView(role === "student" ? "records" : "overview");
+        render();
+      });
+      $("nav-overview").addEventListener("click", () => { setView("overview"); render(); });
+      $("nav-students").addEventListener("click", () => { setView("students"); render(); });
+      $("nav-records").addEventListener("click", () => { setView("records"); render(); });
+      $("add-button").addEventListener("click", () => openForm());
+      $("search-input").addEventListener("input", () => renderTable(visibleStudents()));
+      $("grade-filter").addEventListener("change", () => renderTable(visibleStudents()));
+      $("greeting").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date()).toUpperCase();
+
+      if (!localStorage.getItem(STORAGE_KEY)) saveStudents();
+      render();
+    })();
+  </script>
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  </style>
+</body>
+</html>
